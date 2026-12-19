@@ -6,10 +6,17 @@
     <Nullable>enable</Nullable>
     <Authors>Masoud Maleki</Authors>
     <RepositoryUrl>https://github.com/m-maleki/DotNetJsonDb/</RepositoryUrl>
-    <Description>This is a lightweight C# library that provides basic CRUD (Create, Read, Update, Delete) operations for storing and retrieving data in JSON format.</Description>
-    <Version>1.0.3</Version>
+    <Description>A lightweight JSON file persistence library for .NET with predicate queries, tracked entity changes, and SaveChanges support.</Description>
+    <PackageTags>json;database;persistence;storage;crud</PackageTags>
+    <PackageReleaseNotes>Version 2.0.0 introduces breaking API changes. Get now uses predicates, Update was removed, and Add and Remove are saved through SaveChanges.</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Version>2.0.0</Version>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/m-maleki/DotNetJsonDb/</PackageProjectUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+  </ItemGroup>
 
 </Project>
