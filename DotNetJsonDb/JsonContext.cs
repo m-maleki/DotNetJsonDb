@@ -75,6 +75,30 @@ public class JsonContext<T> where T : class
         }
     }
 
+    /// <summary>Returns whether any item matches the predicate.</summary>
+    public bool Any(Expression<Func<T, bool>> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        var matches = predicate.Compile();
+
+        lock (_fileLock)
+            return ReadItems().Any(matches);
+    }
+
+    /// <summary>Projects matching items to a list of selected values.</summary>
+    public List<TResult> Select<TResult>(
+        Expression<Func<T, bool>> predicate,
+        Expression<Func<T, TResult>> selector)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        ArgumentNullException.ThrowIfNull(selector);
+        var matches = predicate.Compile();
+        var project = selector.Compile();
+
+        lock (_fileLock)
+            return ReadItems().Where(matches).Select(project).ToList();
+    }
+
     /// <summary>Returns all items. Returns an empty list if the data file does not exist.</summary>
     public List<T> GetAll()
     {

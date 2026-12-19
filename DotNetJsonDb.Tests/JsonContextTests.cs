@@ -130,6 +130,68 @@ public sealed class JsonContextTests
     }
 
     [Fact]
+    public void Any_ReturnsWhetherPredicateMatchesAnItem()
+    {
+        using var store = new TestStore();
+        store.WriteProducts(
+            new Product { Id = 1, Name = "Mouse", Price = 10 },
+            new Product { Id = 2, Name = "Keyboard", Price = 50 });
+        var context = store.CreateContext();
+
+        Assert.True(context.Any(item => item.Name == "Mouse"));
+        Assert.False(context.Any(item => item.Price < 5));
+    }
+
+    [Fact]
+    public void Any_ReturnsFalseWhenFileIsMissing()
+    {
+        using var store = new TestStore();
+
+        Assert.False(store.CreateContext().Any(item => item.Id == 1));
+    }
+
+    [Fact]
+    public void Any_RejectsNullPredicate()
+    {
+        using var store = new TestStore();
+
+        Assert.Throws<ArgumentNullException>(() => store.CreateContext().Any(null!));
+    }
+
+    [Fact]
+    public void Select_ReturnsOnlyProjectedValuesForMatchingItems()
+    {
+        using var store = new TestStore();
+        store.WriteProducts(
+            new Product { Id = 1, Name = "Mouse", Price = 10 },
+            new Product { Id = 2, Name = "Keyboard", Price = 50 },
+            new Product { Id = 3, Name = "Mouse", Price = 20 });
+        var context = store.CreateContext();
+
+        var prices = context.Select(item => item.Name == "Mouse", item => item.Price);
+
+        Assert.Equal(new[] { 10m, 20m }, prices);
+    }
+
+    [Fact]
+    public void Select_ReturnsEmptyListWhenNoItemsMatch()
+    {
+        using var store = new TestStore();
+
+        Assert.Empty(store.CreateContext().Select(item => item.Id == 1, item => item.Name));
+    }
+
+    [Fact]
+    public void Select_RejectsNullPredicateOrSelector()
+    {
+        using var store = new TestStore();
+        var context = store.CreateContext();
+
+        Assert.Throws<ArgumentNullException>(() => context.Select<string>(null!, item => item.Name));
+        Assert.Throws<ArgumentNullException>(() => context.Select<string>(item => true, null!));
+    }
+
+    [Fact]
     public void GetAll_ReturnsAllItems_AndUsesIdentityTracking()
     {
         using var store = new TestStore();

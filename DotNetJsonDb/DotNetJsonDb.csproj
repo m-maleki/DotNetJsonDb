@@ -8,9 +8,9 @@
     <RepositoryUrl>https://github.com/m-maleki/DotNetJsonDb/</RepositoryUrl>
     <Description>A lightweight JSON file persistence library for .NET with predicate queries, tracked entity changes, and SaveChanges support.</Description>
     <PackageTags>json;database;persistence;storage;crud</PackageTags>
-    <PackageReleaseNotes>Version 2.1.0 assigns the next integer ID when Add receives an item with Id set to zero.</PackageReleaseNotes>
+    <PackageReleaseNotes>Version 2.3.0 adds Select(predicate, selector) for projecting matching records.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>2.1.0</Version>
+    <Version>2.3.0</Version>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/m-maleki/DotNetJsonDb/</PackageProjectUrl>
   </PropertyGroup>
