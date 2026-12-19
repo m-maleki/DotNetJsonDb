@@ -23,6 +23,41 @@ public sealed class JsonContextTests
     }
 
     [Fact]
+    public void Add_AssignsIncreasingIdsToNewItems()
+    {
+        using var store = new TestStore();
+        var context = store.CreateContext();
+        var first = new Product { Name = "First" };
+        var second = new Product { Name = "Second" };
+
+        context.Add(first);
+        context.Add(second);
+
+        Assert.Equal(1, first.Id);
+        Assert.Equal(2, second.Id);
+        Assert.Equal(2, context.SaveChanges());
+        Assert.Equal(new[] { 1, 2 }, store.CreateContext().GetAll().Select(item => item.Id));
+    }
+
+    [Fact]
+    public void Add_AssignsNextIdAfterStoredAndExplicitPendingIds()
+    {
+        using var store = new TestStore();
+        store.WriteProducts(new Product { Id = 7, Name = "Existing" });
+        var context = store.CreateContext();
+        var explicitId = new Product { Id = 10, Name = "Explicit" };
+        var automaticId = new Product { Name = "Automatic" };
+
+        context.Add(explicitId);
+        context.Add(automaticId);
+
+        Assert.Equal(10, explicitId.Id);
+        Assert.Equal(11, automaticId.Id);
+        Assert.Equal(2, context.SaveChanges());
+        Assert.Equal(new[] { 7, 10, 11 }, store.CreateContext().GetAll().Select(item => item.Id));
+    }
+
+    [Fact]
     public void Add_RejectsNullAndDuplicateIds()
     {
         using var store = new TestStore();

@@ -28,19 +28,34 @@ public class JsonContext<T> where T : class
 
         _idProperty = typeof(T).GetProperties(BindingFlags.Instance | BindingFlags.Public)
             .FirstOrDefault(p => p.Name.Equals("Id", StringComparison.OrdinalIgnoreCase) &&
-                                 p.PropertyType == typeof(int) && p.GetMethod is { IsPublic: true })
-            ?? throw new InvalidOperationException("Type T must have a public integer property named 'Id'.");
+                                 p.PropertyType == typeof(int) &&
+                                 p.GetMethod is { IsPublic: true } &&
+                                 p.SetMethod is { IsPublic: true })
+            ?? throw new InvalidOperationException("Type T must have a public read-write integer property named 'Id'.");
     }
 
-    /// <summary>Marks an item for insertion. The item is persisted by <see cref="SaveChanges"/>.</summary>
+    /// <summary>Marks an item for insertion. Assigns the next ID when <c>Id</c> is zero. Persist with <see cref="SaveChanges"/>.</summary>
     public void Add(T item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
         lock (_fileLock)
         {
+            var items = ReadItems();
             var id = GetId(item);
-            if (ReadItems().Any(existing => GetId(existing) == id) || _trackedItems.ContainsKey(id))
+            if (id == 0)
+            {
+                var maxStoredId = items.Select(GetId).DefaultIfEmpty(0).Max();
+                var maxPendingId = _trackedItems.Values
+                    .Where(entry => entry.IsAdded)
+                    .Select(entry => entry.Id)
+                    .DefaultIfEmpty(0)
+                    .Max();
+                id = checked(Math.Max(maxStoredId, maxPendingId) + 1);
+                _idProperty.SetValue(item, id);
+            }
+
+            if (items.Any(existing => GetId(existing) == id) || _trackedItems.ContainsKey(id))
                 throw new InvalidOperationException($"An item with ID {id} already exists.");
 
             _trackedItems.Add(id, new TrackedEntry(id, item, Serialize(item)) { IsAdded = true });
